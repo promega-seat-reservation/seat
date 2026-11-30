@@ -434,6 +434,22 @@ const getToday=()=>{
 
 // 메모리 캐시
 let _resCache={};
+
+// Google Sheets에서 직원 목록 로드
+async function loadUsers(){
+  try{
+    const data=await sheetCall({action:'getUsers',t:Date.now()});
+    if(!data||!Array.isArray(data)) return;
+    const users={};
+    data.forEach(user=>{
+      if(user.email){
+        const id=user.email.split('@')[0].toLowerCase();
+        users[id]={name:user.name,isAdmin:user.isAdmin||false};
+      }
+    });
+    saveUsers(users);
+  }catch(e){console.error('Failed to load users from sheet',e);}
+}
 const getRes=()=>_resCache;
 
 let CU=null,SEL=null,clockTimer=null,syncTimer=null;
@@ -509,6 +525,8 @@ async function doLogin(){
   const id=document.getElementById('inp-id').value.trim().toLowerCase();
   const nm=document.getElementById('inp-name').value.trim();
   if(!id||!nm){showToast('이메일 아이디와 이름을 입력해주세요');return;}
+  // Google Sheets에서 최신 직원 목록 로드
+  await loadUsers();
   const users=getUsers(),u=users[id];
   if(!u){showToast('등록되지 않은 이메일 아이디입니다');return;}
   if(u.name!==nm){showToast('이름이 올바르지 않습니다');return;}
@@ -539,6 +557,8 @@ async function enterApp(){
   applyMapBg();
   startClock();
   checkMidnightReset();
+  // Google Sheets에서 직원 목록 로드
+  await loadUsers();
   await loadFromSheet();
   renderMap();
 }
