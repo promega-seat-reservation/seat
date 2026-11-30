@@ -203,13 +203,13 @@ tr:hover td{background:var(--surface)}
     <div class="f-group">
       <label class="f-label">이메일 아이디</label>
       <div style="position:relative">
-        <input class="f-inp" id="inp-id" type="text" placeholder="youla.lee" style="padding-right:140px"/>
+        <input class="f-inp" id="inp-id" type="text" placeholder="youngjun.lee" style="padding-right:140px"/>
         <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,0.25);font-size:13px;pointer-events:none">@promega.com</span>
       </div>
     </div>
     <div class="f-group">
       <label class="f-label">이름</label>
-      <input class="f-inp" id="inp-name" type="text" placeholder="이유라"/>
+      <input class="f-inp" id="inp-name" type="text" placeholder="이영준"/>
     </div>
     <div class="f-group" style="display:flex;align-items:center;gap:8px;margin-bottom:20px">
       <input type="checkbox" id="chk-remember" style="width:16px;height:16px;accent-color:var(--gold);cursor:pointer">
@@ -373,7 +373,7 @@ const SEATS=[
   ['036',813,145,28,20],['037',814,167,28,20],['038',813,216,28,20],
 ];
 const TOTAL=SEATS.length;
-const SHEET_URL='https://script.google.com/macros/s/AKfycbzPmPz40J6SoM-PB0e-w7hCrMKTyNEWNsUNdAqBJYS-UeSVNLERpfvWWxr3xgF0p_otTw/exec';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbyYpCkcdjAOJUcuNXQIDSYe0jVJ5lgkuReIHetkcPpelyCuTLZrGpGL71XCCKtr0TvnYQ/exec';
 const MAP_IMG="url('https://i.imgur.com/dNX783P.png')";
 
 const DEFAULT_USERS={
@@ -506,6 +506,17 @@ function applyMapBg(){
 
 // 로그인
 async function doLogin(){
+  // Google Sheets에서 최신 직원 목록 로드
+  const sheetUsers = await sheetCall({action:'getUsers'});
+  if(sheetUsers && Array.isArray(sheetUsers)) {
+    const users = {};
+    sheetUsers.forEach(u => {
+      const id = u.email.split('@')[0].toLowerCase();
+      users[id] = {name: u.name};
+    });
+    localStorage.setItem('pk_users', JSON.stringify(users));
+  }
+  
   const id=document.getElementById('inp-id').value.trim().toLowerCase();
   const nm=document.getElementById('inp-name').value.trim();
   if(!id||!nm){showToast('이메일 아이디와 이름을 입력해주세요');return;}
