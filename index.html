@@ -373,7 +373,7 @@ const SEATS=[
   ['036',813,145,28,20],['037',814,167,28,20],['038',813,216,28,20],
 ];
 const TOTAL=SEATS.length;
-const SHEET_URL='https://script.google.com/macros/s/AKfycbw4HqwPZPQFzMTx1Jr_St-3Zf9_zTGou5Lity3CQmOzHJpJ7v3nBi8fg4AmkS8LZzq_/exec';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbzv9yghSn2X1u4W8R0ONaEQPqG3VlxOfPD6VnBkaa8LUPKO4rVQJEzrpzIZYvzbdQEF1A/exec';
 const MAP_IMG="url('https://i.imgur.com/dNX783P.png')";
 
 const DEFAULT_USERS={
@@ -435,22 +435,6 @@ const getToday=()=>{
 // 메모리 캐시
 let _resCache={};
 const getRes=()=>_resCache;
-
-// Google Sheets에서 직원 목록 로드
-async function loadUsersFromSheet(){
-  try{
-    const data=await sheetCall({action:'getUsers',t:Date.now()});
-    if(!data||!Array.isArray(data)) return;
-    _usersCache={};
-    data.forEach(user=>{
-      if(user.email){
-        const id=user.email.split('@')[0].toLowerCase();
-        _usersCache[id]={name:user.name,isAdmin:user.isAdmin||false};
-      }
-    });
-    saveUsers(_usersCache);
-  }catch(e){console.error('Failed to load users from sheet',e);}
-}
 
 let CU=null,SEL=null,clockTimer=null,syncTimer=null;
 const seatPos={};
@@ -525,11 +509,7 @@ async function doLogin(){
   const id=document.getElementById('inp-id').value.trim().toLowerCase();
   const nm=document.getElementById('inp-name').value.trim();
   if(!id||!nm){showToast('이메일 아이디와 이름을 입력해주세요');return;}
-  
-  // Google Sheets에서 최신 직원 목록 로드
-  await loadUsersFromSheet();
-  const users=_usersCache||getUsers(),u=users[id];
-  
+  const users=getUsers(),u=users[id];
   if(!u){showToast('등록되지 않은 이메일 아이디입니다');return;}
   if(u.name!==nm){showToast('이름이 올바르지 않습니다');return;}
   // 로그인 정보 저장 체크박스
@@ -559,8 +539,6 @@ async function enterApp(){
   applyMapBg();
   startClock();
   checkMidnightReset();
-  // Google Sheets에서 직원 목록 로드
-  await loadUsersFromSheet();
   await loadFromSheet();
   renderMap();
 }
